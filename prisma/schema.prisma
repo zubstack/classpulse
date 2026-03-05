@@ -8,20 +8,21 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String
-  password      String
-  role          Role      @default(STUDENT)
-  avatarUrl     String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  role      Role     @default(STUDENT)
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   classroomsOwned Classroom[]
   memberships     ClassroomMember[]
   messages        Message[]
   questions       Question[]
   votes           Vote[]
+  Resource        Resource[]        @relation("ResourceUploader")
 }
 
 enum Role {
@@ -32,30 +33,30 @@ enum Role {
 }
 
 model Classroom {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   title       String
   description String?
-  code        String   @unique
+  code        String  @unique
   professorId String
-  isActive    Boolean  @default(true)
+  isActive    Boolean @default(true)
 
-  professor   User               @relation(fields: [professorId], references: [id])
-  members     ClassroomMember[]
-  sessions    Session[]
-  resources   Resource[]
+  professor User              @relation(fields: [professorId], references: [id])
+  members   ClassroomMember[]
+  sessions  Session[]
+  resources Resource[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ClassroomMember {
-  id           String      @id @default(cuid())
-  classroomId  String
-  userId       String
-  roleInClass  MemberRole  @default(STUDENT)
+  id          String     @id @default(cuid())
+  classroomId String
+  userId      String
+  roleInClass MemberRole @default(STUDENT)
 
-  classroom    Classroom   @relation(fields: [classroomId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([classroomId, userId])
 }
@@ -66,19 +67,19 @@ enum MemberRole {
 }
 
 model Session {
-  id          String     @id @default(cuid())
+  id          String    @id @default(cuid())
   title       String
   classroomId String
-  startedAt   DateTime   @default(now())
+  startedAt   DateTime  @default(now())
   endedAt     DateTime?
-  isActive    Boolean    @default(true)
+  isActive    Boolean   @default(true)
 
-  classroom   Classroom  @relation(fields: [classroomId], references: [id])
-  messages    Message[]
-  questions   Question[]
-  polls       Poll[]
+  classroom Classroom  @relation(fields: [classroomId], references: [id])
+  messages  Message[]
+  questions Question[]
+  polls     Poll[]
 
-  createdAt   DateTime   @default(now())
+  createdAt DateTime @default(now())
 }
 
 model Message {
@@ -88,10 +89,10 @@ model Message {
   sessionId String
   type      MessageType @default(CHAT)
 
-  user      User        @relation(fields: [userId], references: [id])
-  session   Session     @relation(fields: [sessionId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  session Session @relation(fields: [sessionId], references: [id])
 
-  createdAt DateTime    @default(now())
+  createdAt DateTime @default(now())
 }
 
 enum MessageType {
@@ -101,15 +102,15 @@ enum MessageType {
 }
 
 model Question {
-  id          String   @id @default(cuid())
-  content     String
-  userId      String
-  sessionId   String
-  isApproved  Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id         String   @id @default(cuid())
+  content    String
+  userId     String
+  sessionId  String
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
 
-  user        User     @relation(fields: [userId], references: [id])
-  session     Session  @relation(fields: [sessionId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  session Session @relation(fields: [sessionId], references: [id])
 }
 
 model Poll {
@@ -119,8 +120,8 @@ model Poll {
   sessionId String
   isActive  Boolean  @default(true)
 
-  session   Session  @relation(fields: [sessionId], references: [id])
-  votes     Vote[]
+  session Session @relation(fields: [sessionId], references: [id])
+  votes   Vote[]
 
   createdAt DateTime @default(now())
 }
@@ -131,21 +132,21 @@ model Vote {
   pollId String
   choice String
 
-  user   User   @relation(fields: [userId], references: [id])
-  poll   Poll   @relation(fields: [pollId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+  poll Poll @relation(fields: [pollId], references: [id])
 
   @@unique([pollId, userId])
 }
 
 model Resource {
-  id          String   @id @default(cuid())
+  id          String @id @default(cuid())
   filename    String
   fileUrl     String
   classroomId String
   uploadedBy  String
 
-  classroom   Classroom @relation(fields: [classroomId], references: [id])
-  uploader    User      @relation("ResourceUploader", fields: [uploadedBy], references: [id])
+  classroom Classroom @relation(fields: [classroomId], references: [id])
+  uploader  User      @relation("ResourceUploader", fields: [uploadedBy], references: [id])
 
-  createdAt   DateTime @default(now())
+  createdAt DateTime @default(now())
 }
