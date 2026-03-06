@@ -7,6 +7,14 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  app.setGlobalPrefix('api');
+
+  app.enableCors({
+    origin: '*',
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+    credentials: true,
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -25,11 +33,11 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('docs', app, document);
 
   await app.listen(process.env.PORT || 3000);
   console.log(`Application is running on: http://localhost:${process.env.PORT || 3000}`);
-  console.log(`Swagger docs: http://localhost:${process.env.PORT || 3000}/api`);
+  console.log(`Swagger docs: http://localhost:${process.env.PORT || 3000}/docs`);
 }
 
 bootstrap();
