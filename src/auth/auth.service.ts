@@ -4,12 +4,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) { }
 
   async register(registerDto: RegisterDto) {
@@ -75,7 +77,7 @@ export class AuthService {
 
   async refresh(refreshDto: any) {
     const payload = this.jwtService.verify(refreshDto.refreshToken, {
-      secret: process.env.JWT_SECRET || 'your-secret-key',
+      secret: this.configService.get<string>('jwt.secret')
     });
 
     const user = await this.prisma.user.findUnique({
@@ -102,11 +104,17 @@ export class AuthService {
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(
         { sub: userId, email, role },
-        { secret: process.env.JWT_SECRET || 'your-secret-key', expiresIn: '15m' },
+        {
+          secret: this.configService.get<string>('jwt.secret')
+          , expiresIn: this.configService.get<string>('jwt.expiresIn')
+        },
       ),
       this.jwtService.signAsync(
         { sub: userId, email, role },
-        { secret: process.env.JWT_SECRET || 'your-secret-key', expiresIn: '7d' },
+        {
+          secret: this.configService.get<string>('jwt.secret')
+          , expiresIn: this.configService.get<string>('jwt.refreshExpiresIn')
+        },
       ),
     ]);
 

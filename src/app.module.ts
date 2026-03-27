@@ -6,9 +6,16 @@ import { QuestionsModule } from './questions/questions.module';
 import { PollsModule } from './polls/polls.module';
 import { ClassroomGateway } from './gateways/classroom.gateway';
 import { PrismaModule } from './prisma/prisma.module';
+import { ConfigModule } from '@nestjs/config';
+import configuration from './config/configuration';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+    }),
     PrismaModule,
     AuthModule,
     ClassroomsModule,
@@ -18,4 +25,4 @@ import { PrismaModule } from './prisma/prisma.module';
   ],
   providers: [ClassroomGateway],
 })
-export class AppModule {}
+export class AppModule { }
