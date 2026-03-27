@@ -7,6 +7,10 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // const app = await NestFactory.create(AppModule, {
+  //   logger: ['error', 'warn', 'log', 'debug', 'verbose'],
+  // });
+  //
   app.setGlobalPrefix('api');
 
   app.enableCors({
@@ -24,6 +28,7 @@ async function bootstrap() {
   );
 
   app.useGlobalFilters(new HttpExceptionFilter());
+  // app.useGlobalFilters(new AllExceptionsFilter());
 
   const config = new DocumentBuilder()
     .setTitle('ClassPulse API')
