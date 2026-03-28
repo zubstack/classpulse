@@ -14,15 +14,14 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     ConfigModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        console.log('JWT SECRET:', config.get('jwt.secret'));
-        return {
+      useFactory: (config: ConfigService) => (
+        {
           secret: config.get('jwt.secret'),
           signOptions: {
             expiresIn: config.get('jwt.expiresIn'),
           },
-        };
-      }
+        }
+      )
     })
   ],
   controllers: [AuthController],
